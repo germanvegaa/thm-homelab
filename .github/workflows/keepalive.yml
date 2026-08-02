@@ -1,0 +1,19 @@
+name: keepalive
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'  # cada 6 horas
+  workflow_dispatch:        # te permite lanzarlo manualmente también
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Reconnect to keep session alive
+        run: |
+          sshpass -p "segfault" ssh -o "SetEnv SECRET=${{ secrets.SF_SECRET }}" \
+            -o StrictHostKeyChecking=no \
+            root@adm.segfault.net "echo keepalive-ok"
